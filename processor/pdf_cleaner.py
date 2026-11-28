@@ -1,7 +1,7 @@
 import logging
 from pathlib import Path
 
-import fitz
+import pymupdf
 
 from processor.metadata import strip_pdf_metadata
 from processor.pii_detector import PIIDetector
@@ -21,7 +21,7 @@ class PDFCleaner:
         Returns stats dict with pages_processed, pii_items_removed,
         and metadata_stripped.
         """
-        doc = fitz.open(str(input_path))
+        doc = pymupdf.open(str(input_path))
         total_pii_removed = 0
 
         for page_num in range(len(doc)):

@@ -2,7 +2,7 @@ import pytest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import fitz
+import pymupdf
 
 from config import Config
 from signal_bot import SignalBot
@@ -33,7 +33,7 @@ def bot(config: Config):
 
 
 def _make_pdf_bytes(text: str) -> bytes:
-    doc = fitz.open()
+    doc = pymupdf.open()
     page = doc.new_page()
     page.insert_text((50, 50), text)
     data = doc.tobytes()

@@ -1,7 +1,7 @@
 import pytest
 from pathlib import Path
 
-import fitz
+import pymupdf
 
 from processor.pii_detector import PIIDetector
 from processor.pdf_cleaner import PDFCleaner
@@ -18,7 +18,7 @@ def cleaner(detector):
 
 
 def _create_test_pdf(path: Path, text: str, author: str = "John Smith") -> None:
-    doc = fitz.open()
+    doc = pymupdf.open()
     page = doc.new_page()
     page.insert_text((50, 50), text)
     doc.set_metadata({"author": author, "title": "Secret Report"})
@@ -33,7 +33,7 @@ def test_removes_pii_from_pdf(cleaner: PDFCleaner, tmp_path: Path):
 
     stats = cleaner.clean(input_path, output_path)
 
-    doc = fitz.open(str(output_path))
+    doc = pymupdf.open(str(output_path))
     text = doc[0].get_text()
     doc.close()
 
@@ -49,7 +49,7 @@ def test_strips_metadata(cleaner: PDFCleaner, tmp_path: Path):
 
     cleaner.clean(input_path, output_path)
 
-    doc = fitz.open(str(output_path))
+    doc = pymupdf.open(str(output_path))
     metadata = doc.metadata
     doc.close()
 
@@ -78,7 +78,7 @@ def test_output_is_valid_pdf(cleaner: PDFCleaner, tmp_path: Path):
     cleaner.clean(input_path, output_path)
 
     assert output_path.exists()
-    doc = fitz.open(str(output_path))
+    doc = pymupdf.open(str(output_path))
     assert len(doc) == 1
     doc.close()
 
@@ -90,7 +90,7 @@ def test_preserves_non_pii_text(cleaner: PDFCleaner, tmp_path: Path):
 
     cleaner.clean(input_path, output_path)
 
-    doc = fitz.open(str(output_path))
+    doc = pymupdf.open(str(output_path))
     text = doc[0].get_text()
     doc.close()
 
@@ -105,7 +105,7 @@ def test_removes_israeli_id_from_pdf(cleaner: PDFCleaner, tmp_path: Path):
 
     cleaner.clean(input_path, output_path)
 
-    doc = fitz.open(str(output_path))
+    doc = pymupdf.open(str(output_path))
     text = doc[0].get_text()
     doc.close()
 

@@ -1,7 +1,7 @@
 import pytest
 from pathlib import Path
 
-import fitz
+import pymupdf
 from docx import Document
 
 from processor.pipeline import CleaningPipeline
@@ -13,7 +13,7 @@ def pipeline():
 
 
 def _create_test_pdf(path: Path, text: str) -> None:
-    doc = fitz.open()
+    doc = pymupdf.open()
     page = doc.new_page()
     page.insert_text((50, 50), text)
     doc.set_metadata({"author": "John Smith"})
@@ -36,7 +36,7 @@ def test_pipeline_pdf(pipeline: CleaningPipeline, tmp_path: Path):
     cleaned = pipeline.process(input_path)
 
     assert cleaned.exists()
-    doc = fitz.open(str(cleaned))
+    doc = pymupdf.open(str(cleaned))
     text = doc[0].get_text()
     doc.close()
     assert "John" not in text
