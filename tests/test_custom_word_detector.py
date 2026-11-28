@@ -92,6 +92,43 @@ def test_nfc_and_nfd_forms_match():
     assert CustomWordDetector([nfd]).detect_and_remove("José signed") == "signed"
 
 
+class RecordingBase:
+    """Records the text it is given; finds "Zoë" exactly as it appears."""
+
+    def __init__(self):
+        self.seen = []
+
+    def detect_entities(self, text):
+        self.seen.append(text)
+        out = []
+        for form in ("Zoe\u0308", "Zo\u00eb"):
+            i = text.find(form)
+            if i != -1:
+                out.append({"type": "PERSON", "text": text[i:i + len(form)], "start": i, "end": i + len(form), "score": 0.9})
+        return out
+
+    def detect_and_remove(self, text):
+        raise AssertionError("not used when there are custom words")
+
+
+def test_text_is_not_normalized_before_detection():
+    """Regression: the PDF cleaner searches the page for each entity's exact
+    text. A decomposed (NFD) page must reach the automatic detector as is,
+    and every match must be a substring of the original text."""
+    import unicodedata
+    raw = unicodedata.normalize("NFD", "Zoë met José in Zürich")
+    base = RecordingBase()
+    detector = CustomWordDetector(["José"], base=base)
+    entities = detector.detect_entities(raw)
+    assert base.seen == [raw]
+    assert {e["type"] for e in entities} == {"PERSON", "CUSTOM_WORD"}
+    for e in entities:
+        assert e["text"] in raw
+        assert raw[e["start"]:e["end"]] == e["text"]
+    # Removal keeps the rest of the text exactly as it was stored
+    assert detector.detect_and_remove(raw) == unicodedata.normalize("NFD", "met in Zürich")
+
+
 def test_symbols_in_word_are_literal():
     detector = CustomWordDetector(["054-123.4567", "a+b"])
     assert detector.detect_and_remove("call 054-123.4567 or 054x123x4567, a+b") == "call or 054x123x4567,"

@@ -47,7 +47,8 @@ class CustomWordDetector(PIIDetector):
     one pass, so removing a custom word never hides PII from the automatic
     detector (e.g. "Levi" in "Amit Levi" once "Amit" is gone).
 
-    Text is NFC-normalized before matching.
+    Matching runs on the original text: a word matches whether the document
+    stores accented letters composed (NFC) or decomposed (NFD).
     """
 
     def __init__(self, words: list[str], base: PIIDetector | None = None) -> None:
@@ -58,7 +59,14 @@ class CustomWordDetector(PIIDetector):
             w = normalize_word(w)
             if w and w.lower() not in (x.lower() for x in self._words):
                 self._words.append(w)
-        self._patterns = [_word_pattern(w) for w in self._words]
+        # The document text is never normalized (the PDF cleaner searches the
+        # page for each match's exact text, and the automatic detector must
+        # see the original). Instead each word is matched in both its
+        # composed (NFC) and decomposed (NFD) form.
+        self._patterns = []
+        for w in self._words:
+            for form in dict.fromkeys((w, unicodedata.normalize("NFD", w))):
+                self._patterns.append(_word_pattern(form))
 
     @property
     def words(self) -> list[str]:
@@ -85,7 +93,7 @@ class CustomWordDetector(PIIDetector):
         """Automatic PII entities (if any base) plus every custom-word match."""
         if not text.strip():
             return []
-        return self._find(unicodedata.normalize("NFC", text))
+        return self._find(text)
 
     def detect_and_remove(self, text: str) -> str:
         """Remove custom words and automatic PII, found on the same text."""
@@ -95,7 +103,6 @@ class CustomWordDetector(PIIDetector):
             # No custom words: exactly the automatic detector's behaviour.
             return self._base.detect_and_remove(text) if self._base is not None else text
 
-        text = unicodedata.normalize("NFC", text)
         spans = sorted((e["start"], e["end"]) for e in self._find(text))
 
         # Merge overlapping spans, then delete them in one pass.
