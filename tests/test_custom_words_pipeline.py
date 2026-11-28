@@ -6,7 +6,7 @@ it. Needs the NLP models (runs in CI).
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import fitz
+import pymupdf
 
 from config import Config
 from processor.custom_word_detector import CustomWordDetector
@@ -31,7 +31,7 @@ def _make_bot(tmp_path: Path) -> SignalBot:
 
 
 def _make_pdf_bytes(text: str) -> bytes:
-    doc = fitz.open()
+    doc = pymupdf.open()
     page = doc.new_page()
     page.insert_text((50, 50), text)
     data = doc.tobytes()
@@ -49,7 +49,7 @@ def _send_pdf(bot: SignalBot, tmp_path: Path, text: str, caption: str = "") -> t
     [file_call] = [c for c in calls if c.kwargs.get("attachments")]
     out = tmp_path / "verify.pdf"
     out.write_bytes(file_call.kwargs["attachments"][0][1])
-    doc = fitz.open(str(out))
+    doc = pymupdf.open(str(out))
     cleaned = "".join(page.get_text() for page in doc)
     doc.close()
     return cleaned, [c.kwargs.get("message", "") for c in calls]

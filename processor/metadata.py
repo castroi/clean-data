@@ -1,6 +1,6 @@
 import logging
 
-import fitz
+import pymupdf
 from docx import Document
 from lxml import etree
 
@@ -19,7 +19,7 @@ _EMPTY_PDF_METADATA = {
 }
 
 
-def strip_pdf_metadata(doc: fitz.Document) -> None:
+def strip_pdf_metadata(doc: pymupdf.Document) -> None:
     """Clear all metadata fields from a PDF document."""
     doc.set_metadata(_EMPTY_PDF_METADATA)
     logger.debug("PDF metadata stripped")

@@ -1,13 +1,13 @@
 from pathlib import Path
 
-import fitz
+import pymupdf
 from docx import Document
 
 from processor.metadata import strip_pdf_metadata, strip_docx_metadata
 
 
 def test_strips_pdf_metadata():
-    doc = fitz.open()
+    doc = pymupdf.open()
     page = doc.new_page()
     page.insert_text((50, 50), "Hello")
     doc.set_metadata({
@@ -50,7 +50,7 @@ def test_strips_docx_metadata():
 
 
 def test_strips_pdf_dates():
-    doc = fitz.open()
+    doc = pymupdf.open()
     doc.new_page()
     doc.set_metadata({
         "author": "Test",

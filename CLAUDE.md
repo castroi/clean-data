@@ -11,7 +11,7 @@ Clean-Data is a privacy-first document sanitization service. It receives PDF/DOC
 - **Language:** Python 3.11+
 - **PII Detection:** Microsoft Presidio (analyzer + anonymizer)
 - **English NER:** spaCy `en_core_web_sm` (falls back from `en_core_web_lg`)
-- **PDF Processing:** PyMuPDF (fitz)
+- **PDF Processing:** PyMuPDF (`import pymupdf`)
 - **DOCX Processing:** python-docx
 - **Messaging:** Signal via this bot's own [signal-wrapper](https://github.com/castroi/signal-wrapper) in front of a shared signal-cli REST API (`MODE=json-rpc`). Transport in `signal_client.py` (`requests` + `websocket-client`)
 - **Config:** python-dotenv (`.env` file)
